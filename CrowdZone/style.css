@@ -1,0 +1,172 @@
+body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: #000914;
+    overflow: hidden;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    position: relative;
+}
+
+/* Neon Grid Canvas */
+#gridCanvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: -3;
+    opacity: 0.25;
+}
+
+/* Particles */
+#particleCanvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    opacity: 0.55;
+}
+
+/* Fog Effect */
+.fog {
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(0,180,255,0.12) 0%, transparent 60%);
+    animation: fogMove 18s infinite linear;
+    z-index: -1;
+    pointer-events: none;
+}
+
+@keyframes fogMove {
+    from { transform: translate(-20%, -20%) rotate(0deg); }
+    to { transform: translate(-10%, -30%) rotate(360deg); }
+}
+
+/* Crowd Image */
+.crowd-bg {
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160%;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: -1;
+    filter: drop-shadow(0 0 60px #00eaff55);
+}
+
+/* Title */
+.title {
+    font-size: 80px;
+    font-weight: bold;
+    color: #00eaff;
+    letter-spacing: 5px;
+    animation: glowTitle 2.2s infinite alternate ease-in-out;
+    text-shadow: 0 0 25px #00eaff, 0 0 60px #00d0ff;
+}
+
+@keyframes glowTitle {
+    from { text-shadow: 0 0 25px #00eaff; }
+    to { text-shadow: 0 0 70px #00eaff, 0 0 100px #0088cc; }
+}
+
+/* Form Box (Large Build) */
+.form-box {
+    background: rgba(0, 25, 45, 0.55);
+    padding: 55px;
+    width: 600px;
+    border-radius: 26px;
+
+    box-shadow:
+        0 0 100px #00eaff80,
+        0 0 200px #0066ff40,
+        inset 0 0 30px #00eaff70;
+
+    backdrop-filter: blur(18px);
+    animation: floatUp 1s ease;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+/* Parallax Hover */
+.form-box:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow:
+        0 0 120px #00eaffaa,
+        0 0 260px #0088ff66,
+        inset 0 0 35px #00eaffaa;
+}
+
+/* Form Header */
+.form-box h2 {
+    font-size: 30px;
+    margin-bottom: 30px;
+}
+
+/* Input Fields */
+.form-box input {
+    width: 94%;
+    padding: 18px;
+    margin: 16px 0;
+
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border-radius: 10px;
+    border: 1px solid #00aaff50;
+    font-size: 18px;
+
+    box-shadow: inset 0 0 12px #00d5ff50;
+    transition: .25s;
+}
+
+.form-box input:focus {
+    background: rgba(0,255,255,0.12);
+    border-color: #00eaff;
+    box-shadow: 0 0 20px #00eaff;
+}
+
+/* Button */
+.form-box button {
+    width: 98%;
+    padding: 18px;
+    margin-top: 18px;
+
+    font-size: 20px;
+    font-weight: bold;
+    background: linear-gradient(90deg, #00eaff, #0099ff);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+
+    box-shadow: 0 0 25px #00eaffaa;
+    transition: 0.3s;
+}
+
+.form-box button:hover {
+    background: linear-gradient(90deg, #0099ff, #00eaff);
+    transform: translateY(-4px);
+    box-shadow: 0 0 40px #00eaff;
+}
+
+/* Text Link */
+.link {
+    margin-top: 14px;
+    cursor: pointer;
+    color: #8be7ff;
+    font-size: 16px;
+}
+.link span {
+    color: #00eaff;
+}
+
+/* Animation */
+@keyframes floatUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hidden {
+    display: none;
+}

@@ -1,0 +1,30 @@
+body 
+{ font-family: Arial, sans-serif; background: #f9fafb; margin: 0; color: #333; }
+
+body {
+	background: linear-gradient(-45deg, #0020F0, #00F0DB, #AFC0F0, #8F54F0);
+	background-size: 400% 400%;
+	animation: gradient 6s ease infinite;
+	height: 200vh;
+}
+
+.chart-card {
+	border: wheat;
+	transition: all 0.2s ease;
+}
+
+.chart-card:hover {
+	transform: scale(1.01);
+}
+
+@keyframes gradient {
+	0% {
+		background-position: 0% 50%;
+	}
+	50% {
+		background-position: 100% 50%;
+	}
+	100% {
+		background-position: 0% 50%;
+	}
+}

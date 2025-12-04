@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Locations</title>
+  <link rel="icon" type="image/png" href="styles/favicon.png">
+  <link rel="stylesheet" href="styles/style.css">
+  
+  <style>
+    /* Keep your existing body */
+
+
+/* Apply your custom font only to headings */
+h1, h2, h3, h4, h5, h6 {
+  font-family: ui-sans-serif, system-ui, sans-serif,
+               "Apple Color Emoji", "Segoe UI Emoji",
+               "Segoe UI Symbol", "Noto Color Emoji";
+  font-style: normal;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 32px;
+  color: rgb(33, 36, 44);
+}
+
+    /* Header */
+    
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    
+    <div class="logo">
+      <a href="index.html">
+      <img src="https://img.icons8.com/fluency/48/conference.png" alt="logo">
+      </a>
+      Campus Crowd
+      
+    </div>
+    <div class="nav">
+      <a href="index.html" class="nav-link active">👥 Locations</a>
+      <a href="map.html" class="nav-link">🗺 Map</a>
+      <a href="trends.html" class="nav-link">📊 Trends</a>
+      <a href="predictions.html" class="nav-link">💡 Predictions</a>
+       <a href="frontend\detect.html" class="nav-link">🎥 Live</a>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="container">
+    <h1>Campus Locations</h1>
+    <p>Real-time occupancy data for campus facilities</p>
+
+    <!-- Example card -->
+   <div class="card" data-id="Main Library" data-capacity="200">
+
+      <div class="header-card">
+        <div>
+          <div class="title">📚 Main Library</div>
+          <div class="subtitle">
+            <span class="badge">Main Library</span> • 24/7
+          </div>
+        </div>
+        <div class="occupancy">
+          👤 <strong>0</strong> / 200 <br>
+          <span class="badge status">Loading...</span>
+        </div>
+      </div>
+
+      <div class="progress-bar"><div class="progress"></div></div>
+      <div class="percent">0%</div>
+
+      <p class="desc">The main campus library with extensive study spaces and resources.</p>
+
+      <div class="tags">
+        <span class="tag">WiFi</span>
+        <span class="tag">Quiet Zones</span>
+        <span class="tag">Group Study</span>
+        <span class="tag">Computers</span>
+      </div>
+
+      <div class="footer">
+        <span><a href="map.html">📍 View on map</a></span>
+        <span class="live">● Live data</span>
+      </div>
+    </div>
+
+    
+    <div class="card" data-id="cafeteria" data-capacity="300">
+
+      <div class="header-card">
+        <div>
+          <div class="title">🍽️ Vendhar Square</div>
+          <div class="subtitle">
+            <span class="badge">Vendhar Square</span> • 8am - 7:30pm
+          </div>
+        </div>
+        <div class="occupancy">
+          👤 <strong>0</strong> / 200 <br>
+          <span class="badge status">Loading...</span>
+        </div>
+      </div>
+
+      <div class="progress-bar"><div class="progress"></div></div>
+      <div class="percent">0%</div>
+
+      <p class="desc">New addition to the campus, known for its food plaza and aesthetic street.</p>
+
+      <div class="tags">
+        <span class="tag">Seating</span>
+        <span class="tag">Food</span>
+        <span class="tag">Drinks</span>
+      </div>
+
+      <div class="footer">
+        <span><a href="map.html">📍 View on map</a></span>
+        <span class="live">● Live data</span>
+      </div>
+    </div>
+
+    <div class="card" data-id="lab" data-capacity="300">
+
+      <div class="header-card">
+        <div>
+          <div class="title">🍽️ Java</div>
+          <div class="subtitle">
+            <span class="badge">Java</span> • 8am - 7:30pm
+          </div>
+        </div>
+        <div class="occupancy">
+          👤 <strong>0</strong> / 300 <br>
+          <span class="badge status">Loading...</span>
+        </div>
+      </div>
+
+      <div class="progress-bar"><div class="progress"></div></div>
+      <div class="percent">0%</div>
+
+      <p class="desc">A place known to all students for its food and drinks</p>
+
+      <div class="tags">
+        <span class="tag">Seating</span>
+        <span class="tag">Food</span>
+        <span class="tag">Drinks</span>
+      </div>
+
+      <div class="footer">
+        <span><a href="map.html">📍 View on map</a></span>
+        <span class="live">● Live data</span>
+      </div>
+    </div>
+
+    
+  </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const { createClient } = supabase;
+  const supabaseUrl = "https://nldiqwhwcbrrimfditvs.supabase.co";
+  const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5sZGlxd2h3Y2JycmltZmRpdHZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4NDg2MzMsImV4cCI6MjA4MDQyNDYzM30.937RgFMNKhvJJowh7AqW4ydL2A4xwtKLtjzc5KWlAVA";
+  const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+  const notifiedLocations = new Set();
+
+  async function fetchData() {
+    try {
+      const today = new Date().toISOString().split("T")[0];
+
+      const { data, error } = await supabaseClient
+        .from("hourly_occupancy")
+        .select("hour, occupancy, campus_locations(name)")
+        .eq("date", today)
+        .order("hour", { ascending: false });
+
+      if (error) {
+        console.error("Supabase error:", error);
+        return;
+      }
+
+      const latestHour = Math.max(...data.map(r => r.hour));
+      const latestRows = data.filter(r => r.hour === latestHour);
+
+      document.querySelectorAll(".card").forEach(card => {
+        const id = card.dataset.id; 
+        const capacity = parseInt(card.dataset.capacity);
+
+        const match = latestRows.find(r =>
+          r.campus_locations.name.toLowerCase().trim() === id.toLowerCase().trim()
+
+        );
+
+        const occupancy = match ? match.occupancy : 0;
+        const percent = Math.round((occupancy / capacity) * 100);
+
+        // Update UI
+        card.querySelector(".occupancy strong").textContent = occupancy;
+        card.querySelector(".percent").textContent = percent + "%";
+        card.querySelector(".progress").style.width = percent + "%";
+
+        const statusEl = card.querySelector(".status");
+        if (percent < 40) {
+          statusEl.textContent = "Available";
+          statusEl.className = "badge status available";
+        } else if (percent < 80) {
+          statusEl.textContent = "Moderate";
+          statusEl.className = "badge status moderate";
+        } else {
+          statusEl.textContent = "Busy";
+          statusEl.className = "badge status busy";
+        }
+      });
+
+    } catch (err) {
+      console.error("Error:", err);
+    }
+  }
+
+  fetchData();
+  setInterval(fetchData, 10000);
+</script>
+
+</body>
+</html>

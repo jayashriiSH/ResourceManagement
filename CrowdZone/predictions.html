@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predicted Occupancy</title>
+  <link rel="icon" type="image/png" href="styles/favicon.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@1.35.0/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/stylepred.css">
+  <style>
+    body {
+      height: 100%;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .location-header {
+      font-size: 24px;
+      margin-top: 20px;
+      color: #333;
+    }
+
+
+    .text {
+      font-family: ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji",
+        "Segoe UI Symbol", "Noto Color Emoji";
+      font-style: normal;
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 32px;
+      color: rgb(33, 36, 44);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+
+    <div class="logo">
+      <a href="index.html">
+        <img src="https://img.icons8.com/fluency/48/conference.png" alt="logo">
+      </a>
+      Campus Crowd
+
+    </div>
+    <div class="nav">
+      <a href="index.html" class="nav-link">👥 Locations</a>
+      <a href="map.html" class="nav-link">🗺 Map</a>
+      <a href="trends.html" class="nav-link">📊 Trends</a>
+      <a href="predictions.html" class="nav-link active">💡 Predictions</a>
+       <a href="frontend\detect.html" class="nav-link">🎥 Live</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1 class="text">Predicted Occupancy</h1>
+
+    <!-- This is where the table will be inserted -->
+    <div id="location-list"></div>
+  </div>
+
+  <script>
+    // Wait for the DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check if the Supabase library is loaded
+      if (typeof supabase === 'undefined') {
+        console.error('Supabase library not loaded! Available globals:', Object.keys(window).filter(key => key.toLowerCase().includes('supabase')));
+        return;
+      }
+
+      console.log('Supabase global loaded:', supabase); // Debugging line to confirm Supabase is loaded
+
+      // Initialize Supabase client
+      const { createClient } = supabase;
+      const supabaseUrl = 'https://nldiqwhwcbrrimfditvs.supabase.co'; // Replace with your Supabase URL
+      const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5sZGlxd2h3Y2JycmltZmRpdHZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4NDg2MzMsImV4cCI6MjA4MDQyNDYzM30.937RgFMNKhvJJowh7AqW4ydL2A4xwtKLtjzc5KWlAVA'; // Replace with your actual anon key
+      const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+      // Function to fetch predicted occupancy data
+      async function fetchPredictions() {
+        // Get location names from 'campus_location' table
+        const { data: locations, error: locationError } = await supabaseClient
+          .from('campus_locations')
+          .select('id, name');
+
+        if (locationError) {
+          console.error('Error fetching locations:', locationError);
+          return;
+        }
+
+        // Get predicted occupancy values from 'predicted_occupancy' table
+        const { data: predictions, error: predictionError } = await supabaseClient
+          .from('predicted_occupancy')
+          .select('location_id, hour, predicted_value')
+          .order('location_id', { ascending: true })
+          .order('hour', { ascending: true });
+
+        if (predictionError) {
+          console.error('Error fetching predictions:', predictionError);
+          return;
+        }
+
+        // Map locations to their names for easy lookup
+        const locationMap = locations.reduce((map, location) => {
+          map[location.id] = location.name;
+          return map;
+        }, {});
+
+        // Create HTML content for each location's predictions
+        let html = '';
+        let currentLocationId = null;
+        const chartData = {};
+
+        predictions.forEach(prediction => {
+          if (prediction.location_id !== currentLocationId) {
+            // Close the previous location's table if it exists
+            if (currentLocationId !== null) {
+              html += `
+                <div class="card">
+                <canvas id="chart-${currentLocationId}" width="500" height="250"></canvas>
+                </div>`;
+            }
+
+            // Create a new table for the next location
+            currentLocationId = prediction.location_id;
+            const locationName = locationMap[currentLocationId];
+          
+
+            html += `
+                        
+                        <div class="location-header"><h1>${locationName}</h1></div>
+                    `;
+            chartData[currentLocationId] = { hours: [], values: [] };
+          }
+
+          // Add a row for the current prediction
+          
+
+          chartData[currentLocationId].hours.push(prediction.hour);
+          chartData[currentLocationId].values.push(prediction.predicted_value);
+        });
+
+        // Close the last table
+       
+        html += `
+          <div class="card">
+          <canvas id="chart-${currentLocationId}" width="500" height="250"></canvas>
+          </div>
+          `;
+        // Insert the generated HTML into the page
+        document.getElementById('location-list').innerHTML = html;
+
+        Object.keys(chartData).forEach(locationId => {
+    const ctx = document.getElementById(`chart-${locationId}`).getContext('2d');
+    const currentHour = new Date().getHours();
+
+    const pastData = chartData[locationId].values.map((val, i) =>
+        chartData[locationId].hours[i] <= currentHour ? val : null
+    );
+    const futureData = chartData[locationId].values.map((val, i) =>
+        chartData[locationId].hours[i] > currentHour ? val : null
+    );
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartData[locationId].hours,
+            datasets: [
+                {
+                    label: 'Predicted Occupancy (Past)',
+                    data: pastData,
+                    borderColor: 'blue',
+                    backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    borderDash: [] // solid
+                },
+                {
+                    label: 'Predicted Occupancy (Future)',
+                    data: futureData,
+                    borderColor: 'blue',
+                    backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    borderDash: [6, 6] // dotted
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: true }
+            },
+            scales: {
+                x: { title: { display: true, text: 'Hour' } },
+                y: { title: { display: true, text: 'Occupancy' } }
+            }
+        }
+    });
+});
+
+
+      }
+
+      // Fetch predictions and display them once the page is fully loaded
+      fetchPredictions();
+    });
+  </script>
+
+</body>
+
+</html>

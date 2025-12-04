@@ -1,0 +1,63 @@
+body { font-family: Arial, sans-serif; background: #f9fafb; margin: 0; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #ddd; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 18px; }
+    .nav { display: flex; gap: 12px; }
+    .nav-link { text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; display: flex; align-items: center; gap: 6px; color: #555; font-weight: 500; transition: background 0.2s; }
+    .nav-link.active { background: #e0f2fe; color: #1d4ed8; font-weight: 600; }
+    .nav-link:hover { background: #f3f4f6; }
+    .container { padding: 20px; }
+
+body {
+	background: linear-gradient(-45deg, #0020F0, #00F0DB, #AFC0F0, #8F54F0);
+	background-size: 400% 400%;
+	animation: gradient 6s ease infinite;
+	height: 100vh;
+}
+#map {
+      background: wheat;
+      border: 2px solid rgb(255, 210, 210);
+      border-radius: 12px;
+      height: 600px;
+      width: 60%;
+      margin: auto;
+      transition: all 0.2s ease;
+    }
+
+#map:hover {
+  transform: scale(1.01);
+}
+
+.text {
+  font-family: ui-sans-serif, system-ui, sans-serif,
+               "Apple Color Emoji", "Segoe UI Emoji",
+               "Segoe UI Symbol", "Noto Color Emoji";
+  font-style: normal;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 32px;
+  color: rgb(33, 36, 44);
+}
+
+h2 {
+  margin-left: 20%;
+}
+
+.subtitle{
+      font-size: 14px;
+      color: #fff;
+      margin-bottom: 20px;
+      margin-left: 20%;
+    }
+    
+@keyframes gradient {
+	0% {
+		background-position: 0% 50%;
+	}
+	50% {
+		background-position: 100% 50%;
+	}
+	100% {
+		background-position: 0% 50%;
+	}
+}
+

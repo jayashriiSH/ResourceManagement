@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Crowd - Map</title>
+  <link rel="icon" type="image/png" href="styles/favicon.png">
+  <link rel="stylesheet" href="styles/stylemap.css">
+  <style>
+
+    
+
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <a href="index.html">
+      <img src="https://img.icons8.com/fluency/48/conference.png" alt="logo" width="28">
+      </a>
+      Campus Crowd
+    </div>
+    <div class="nav">
+      <a href="index.html" class="nav-link">👥 Locations</a>
+      <a href="map.html" class="nav-link active">🗺 Map</a>
+      <a href="trends.html" class="nav-link">📊 Trends</a>
+      <a href="predictions.html" class="nav-link">💡 Predictions</a>
+       <a href="frontend\detect.html" class="nav-link">🎥 Live</a>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="container" id="">
+    <h2 class="text">Campus Map</h2>
+    <p class="text subtitle">Interactive map showing campus facilities and occupancy.</p>
+    <div id="map">
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="map.js"></script>
+    </div>
+  </div>
+</body>
+</html>

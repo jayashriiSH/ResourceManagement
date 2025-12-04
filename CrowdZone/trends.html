@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Crowd - Trends</title>
+  <link rel="icon" type="image/png" href="styles/favicon.png">
+  <link rel="stylesheet" href="styles/styletrend.css">
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #ddd; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 18px; }
+    .nav { display: flex; gap: 12px; }
+    .nav-link { text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; display: flex; align-items: center; gap: 6px; color: #555; font-weight: 500; transition: background 0.2s; }
+    .nav-link.active { background: #e0f2fe; color: #1d4ed8; font-weight: 600; }
+    .nav-link:hover { background: #f3f4f6; }
+    .container {
+  max-width: 1000px;   /* limits how wide it goes */
+  margin: 0 auto;      /* center horizontally */
+  padding: 20px;
+}
+    .analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+  max-width: 1000px;   /* keeps cards tighter */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.card h4 {
+  margin: 0;
+  font-size: 14px;
+  color: #555;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card p {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+}
+
+.chart-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  margin-top: 20px;
+  max-width: 1000px;   /* same limit as cards */
+  margin-left: auto;
+  margin-right: auto;
+}
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  transition: all 0.3s ease;   /* smooth hover */
+  cursor: pointer;
+}
+
+/* Hover animation */
+.card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  border-color: #3b82f6; /* blue border highlight */
+}
+
+/* Optional text glow */
+.card:hover h4,
+.card:hover p {
+  color: #1d4ed8;
+  transition: color 0.3s ease;
+}
+
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <a href="index.html">
+      <img src="https://img.icons8.com/fluency/48/conference.png" alt="logo" width="28">
+      </a>
+      Campus Crowd
+    </div>
+    <div class="nav">
+      <a href="index.html" class="nav-link">👥 Locations</a>
+      <a href="map.html" class="nav-link">🗺 Map</a>
+      <a href="trends.html" class="nav-link active">📊 Trends</a>
+      <a href="predictions.html" class="nav-link">💡 Predictions</a>
+       <a href="frontend\detect.html" class="nav-link">🎥 Live</a>
+    </div>
+  </div>
+
+  <!-- Analytics -->
+  <div class="analytics-grid">
+    <div class="card">
+      <h4>👥 Total Occupancy</h4>
+      <p id="total-occupancy">–</p>
+    </div>
+    <div class="card">
+      <h4>📈 Avg Utilization</h4>
+      <p id="avg-util">–</p>
+    </div>
+    <div class="card">
+      <h4>📊 Busiest Location</h4>
+      <p id="busiest">–</p>
+    </div>
+    <div class="card">
+      <h4>⏰ Peak Time</h4>
+      <p id="peak">–</p>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="container">
+    <h2>Campus Trends</h2>
+    <p>Analytics and occupancy trends across campus facilities.</p>
+
+    <div class="chart-card">
+      <div id="linechart_material" style="width:100%; height:500px;"></div>
+    </div>
+
+    <div class="chart-card">
+      <h3>📊 Location Breakdown</h3>
+      <div id="barchart" style="width:100%; height:500px;"></div>
+    </div>
+    
+    <div id="per-location-charts"></div>
+  </div>
+
+  <!-- Google Chart + Supabase -->
+  <script>
+    const { createClient } = supabase;
+    const supabaseUrl = "https://nldiqwhwcbrrimfditvs.supabase.co";  
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5sZGlxd2h3Y2JycmltZmRpdHZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4NDg2MzMsImV4cCI6MjA4MDQyNDYzM30.937RgFMNKhvJJowh7AqW4ydL2A4xwtKLtjzc5KWlAVA"; 
+    const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+    google.charts.load('current', { packages: ['line', 'bar'] });
+    google.charts.setOnLoadCallback(drawCharts);
+
+    async function fetchData() {
+      const today = new Date().toISOString().split("T")[0];
+      const { data, error } = await supabaseClient
+        .from("hourly_occupancy")
+        .select("hour, occupancy, date, campus_locations(name)")
+        .eq("date", today)
+        .order("hour");
+      if (error) {
+        console.error("Supabase error:", error);
+        return [];
+      }
+      return data;
+    }
+    
+
+    async function drawCharts() {
+      const rows = await fetchData();
+      console.log("Fetched rows:", rows);
+      if (!rows.length) return;
+
+      // Unique location names
+      const locations = [...new Set(rows.map(r => r.campus_locations.name))];
+
+      // ---- Line chart (trends over hours) ----
+      const lineData = new google.visualization.DataTable();
+      lineData.addColumn('number', 'Hour');
+      locations.forEach(loc => lineData.addColumn('number', loc));
+
+      const hours = [...new Set(rows.map(r => r.hour))].sort((a,b) => a-b);
+      hours.forEach(hour => {
+        const row = [hour];
+        locations.forEach(loc => {
+          const match = rows.find(r => r.hour === hour && r.campus_locations.name === loc);
+          row.push(match ? match.occupancy : null);
+        });
+        lineData.addRow(row);
+      });
+
+      const lineOptions = {
+        chart: { title: 'Hourly Occupancy Trends (Today)' },
+        width: '100%',
+        height: 500,
+        hAxis: { title: 'Hour of Day' },
+        vAxis: { title: 'People' }
+      };
+
+      new google.charts.Line(document.getElementById('linechart_material'))
+        .draw(lineData, google.charts.Line.convertOptions(lineOptions));
+
+      // ---- Bar chart (average occupancy per location) ----
+      const barData = new google.visualization.DataTable();
+      barData.addColumn('string', 'Location');
+      barData.addColumn('number', 'Avg Occupancy');
+
+      let busiestLocation = '';
+      let busiestValue = 0;
+      let total = 0;
+      let count = 0;
+
+      locations.forEach(loc => {
+        const locRows = rows.filter(r => r.campus_locations.name === loc);
+        const avg = locRows.reduce((s, r) => s + r.occupancy, 0) / locRows.length;
+        barData.addRow([loc, avg]);
+        total += locRows.reduce((s, r) => s + r.occupancy, 0);
+        count += locRows.length;
+        if (avg > busiestValue) {
+          busiestValue = avg;
+          busiestLocation = loc;
+        }
+      });
+
+      const barOptions = {
+        chart: { title: 'Average Occupancy by Location' },
+        bars: 'vertical',
+        height: 500,
+        vAxis: { title: 'People' },
+        hAxis: { title: 'Location' }
+      };
+
+      const perLocationDiv = document.getElementById("per-location-charts");
+    perLocationDiv.innerHTML = ""; // clear old charts
+
+    locations.forEach(loc => {
+      const locData = new google.visualization.DataTable();
+      locData.addColumn('string', 'Hour');
+      locData.addColumn('number', loc);
+
+      const locRows = rows.filter(r => r.campus_locations.name === loc);
+      locRows.forEach(r => {
+        locData.addRow([r.hour + ":00", r.occupancy]);
+      });
+
+      // Create a container for this chart
+      const chartCard = document.createElement("div");
+      chartCard.className = "chart-card";
+      chartCard.innerHTML = `<h3>📍 ${loc} - Hourly Occupancy</h3><div id="bar-${loc}" style="width:100%; height:400px;"></div>`;
+      perLocationDiv.appendChild(chartCard);
+
+      new google.charts.Bar(document.getElementById(`bar-${loc}`))
+        .draw(locData, google.charts.Bar.convertOptions({
+          bars: 'vertical',
+          height: 400,
+          vAxis: { title: 'People' },
+          hAxis: { title: 'Hour' }
+        }));
+    });
+  
+
+
+      new google.charts.Bar(document.getElementById('barchart'))
+        .draw(barData, google.charts.Bar.convertOptions(barOptions));
+
+      // ---- Analytics cards ----
+      // Find latest hour in the dataset
+const latestHour = Math.max(...rows.map(r => r.hour));
+const latestRows = rows.filter(r => r.hour === latestHour);
+const latestTotal = latestRows.reduce((s, r) => s + r.occupancy, 0);
+
+document.getElementById("total-occupancy").innerText = latestTotal;
+
+      document.getElementById("avg-util").innerText = Math.round(total / count) + " % ";
+      document.getElementById("busiest").innerText = busiestLocation;
+
+      // Peak time = hour with highest total occupancy
+      let hourMap = {};
+      rows.forEach(r => { hourMap[r.hour] = (hourMap[r.hour] || 0) + r.occupancy; });
+      const peakHour = Object.entries(hourMap).sort((a,b) => b[1]-a[1])[0][0];
+      document.getElementById("peak").innerText = peakHour + ":00";
+      
+    }
+
+    
+    
+    
+  </script>
+</body>
+</html>

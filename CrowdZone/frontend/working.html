@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CrowdZone Detection</title>
+  <style>
+    #videoFeed {
+      width: 70%;
+      border: 3px solid #00eaff;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>CrowdZone – Live People Detection</h2>
+
+<button onclick="startDetection()">START</button>
+<button onclick="stopDetection()">STOP</button>
+
+<br><br>
+
+<img id="videoFeed" src="">
+
+<h2 id="counter">People Count: 0</h2>
+
+<script>
+function startDetection() {
+    fetch("http://127.0.0.1:8000/start")
+      .then(() => {
+         console.log("Loading video...");
+         document.getElementById("videoFeed").src = "http://127.0.0.1:8000/video";
+      });
+}
+
+function stopDetection() {
+    fetch("http://127.0.0.1:8000/stop").then(() => {
+        let feed = document.getElementById("videoFeed");
+
+        // Kill the video connection COMPLETELY
+        feed.src = "";
+        feed.removeAttribute("src"); 
+        feed.src = ""; 
+
+        document.getElementById("counter").innerText = "People Count: 0";
+    });
+}
+
+
+// Poll count
+setInterval(() => {
+  fetch("http://127.0.0.1:8000/count")
+    .then(res => res.text())
+    .then(count => {
+       document.getElementById("counter").innerText = "People Count: " + count;
+    });
+}, 300);
+</script>
+
+</body>
+</html>

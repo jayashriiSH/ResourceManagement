@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CrowdZone Live Detection</title>
+
+  <style>
+    /* ------------------ Background ------------------ */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      background: linear-gradient(-45deg, #0020F0, #00F0DB, #AFC0F0, #8F54F0);
+      background-size: 400% 400%;
+      animation: gradient 6s ease infinite;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ------------------ Header ------------------ */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffffd7;
+      backdrop-filter: blur(6px);
+      padding: 12px 22px;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      font-weight: bold;
+      font-size: 20px;
+    }
+
+    .logo img {
+      width: 30px;
+      height: 30px;
+      margin-right: 8px;
+      border-radius: 6px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #444;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .nav-link:hover {
+      background: #e5e7eb;
+    }
+
+    .nav-link.active {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    /* ------------------ Page Layout ------------------ */
+    .container {
+      text-align: center;
+      padding-top: 40px;
+    }
+
+    h2 {
+      color: white;
+      font-size: 32px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00000070;
+    }
+
+    #videoFeed {
+      width: 40%;
+      border: 4px solid #00eaff;
+      border-radius: 14px;
+      box-shadow: 0px 0px 16px #00eaffaa;
+      margin-top: 20px;
+    }
+
+    /* ------------------ Buttons ------------------ */
+    .btn {
+      padding: 12px 28px;
+      margin: 10px;
+      font-size: 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      color: white;
+      transition: 0.25s;
+    }
+
+    .start-btn {
+      background: #00c853;
+      box-shadow: 0 0 10px #00c853a8;
+    }
+
+    .start-btn:hover {
+      background: #00e676;
+      box-shadow: 0 0 20px #00e676d5;
+    }
+
+    .stop-btn {
+      background: #d50000;
+      box-shadow: 0 0 10px #ff1744a8;
+    }
+
+    .stop-btn:hover {
+      background: #ff1744;
+      box-shadow: 0 0 20px #ff1744d5;
+    }
+
+    /* ------------------ Counter ------------------ */
+    #counter {
+      color: #ffffff;
+      font-size: 30px;
+      margin-top: 20px;
+      text-shadow: 0px 0px 12px #00000070;
+      font-weight: bold;
+    }
+  </style>
+
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <img src="https://img.icons8.com/fluency/48/conference.png">
+      Campus Crowd
+    </div>
+
+    <div class="nav">
+      <a href="index.html" class="nav-link">👥 Locations</a>
+      <a href="map.html" class="nav-link">🗺 Map</a>
+      <a href="trends.html" class="nav-link">📊 Trends</a>
+      <a href="CrowdZone/predictions.html" class="nav-link">💡 Predictions</a>
+      <a href="detect.html" class="nav-link active">🎥 Live</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+
+    <h2>Live People Detection</h2>
+
+    <button class="btn start-btn" onclick="startDetection()">START</button>
+    <button class="btn stop-btn" onclick="stopDetection()">STOP</button>
+
+    <br>
+
+    <img id="videoFeed" src="">
+
+    <div id="counter">People Count: 0</div>
+
+  </div>
+
+
+  <!-- Script -->
+  <script>
+    function startDetection() {
+      fetch("http://127.0.0.1:8000/start")
+        .then(() => {
+          document.getElementById("videoFeed").src = "http://127.0.0.1:8000/video";
+        });
+    }
+
+    function stopDetection() {
+      fetch("http://127.0.0.1:8000/stop").then(() => {
+        let feed = document.getElementById("videoFeed");
+        feed.src = "";
+        feed.removeAttribute("src");
+        document.getElementById("counter").innerText = "People Count: 0";
+      });
+    }
+
+    setInterval(() => {
+      fetch("http://127.0.0.1:8000/count")
+        .then(r => r.text())
+        .then(count => {
+          document.getElementById("counter").innerText = "People Count: " + count;
+        });
+    }, 400);
+  </script>
+
+</body>
+</html>
